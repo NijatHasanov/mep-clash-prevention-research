@@ -12,12 +12,17 @@ A review tool for Electrical, Mechanical and Plumbing (E/M/P) drawings. It check
 - Human-in-the-loop: the tool proposes; an engineer accepts, rejects or edits each flag.
 - Real-world data: missing links, custom families and revision mismatches are reported, not assumed away.
 
-## 2. Stages
+## 2. Platform: web app first, mobile app later
+
+- **Now:** a responsive **web app** (desktop and phone browser). Clickable prototype with sample data: [web/](../web/README.md).
+- **Later stage:** a **mobile app** that syncs with the web app (same account, projects, revisions and logs). Site markups, photos and notes made on the phone sync back with date and name. Offline capture on site, sync when back online.
+
+## 3. Stages
 
 ### Stage 1: Drawing review (MVP)
 1. **Upload** E/M/P drawings (PDF first; DWG/RVT/IFC later).
 2. **Revision capture**: every upload is kept. The tool tracks revision number, date, uploader, and which version is **latest**. Older versions stay read-only for audit.
-3. **Standard selection**: the client picks the standard set, or picks a region and the tool **recommends** a set (see section 4). The client confirms before review starts.
+3. **Standard selection**: the client picks the standard set, or picks a region and the tool **recommends** a set (see section 5). The client confirms before review starts.
 4. **AI review**: rule checks run per discipline. Each flag has: severity, location (sheet + grid/zone), rule, citation, and the calc log if a number was involved.
 5. **Engineer triage**: engineer accepts, rejects or edits each flag, with a reason.
 6. **Output**: "ready for sign-off" package (PDF report + marked-up sheets + flag list + calc logs), sent to the client to speed up approval.
@@ -25,10 +30,10 @@ A review tool for Electrical, Mechanical and Plumbing (E/M/P) drawings. It check
 
 ### Stage 2: Coordination and site
 1. **Clash check**: extends the PR #1 checker (routing hierarchy, slope from code table, soft-clash zones).
-2. **Phone markups** for as-built changes: photo + markup on the sheet, pinned to location.
+2. **Phone markups** for as-built changes (web first; mobile app syncs later): photo + markup on the sheet, pinned to location.
 3. **Notes and revision log**: every change, note and markup logged with date and name.
 
-## 3. Tiers
+## 4. Tiers
 
 | Feature | Free | Paid (optional modules) |
 |---|---|---|
@@ -49,7 +54,7 @@ A review tool for Electrical, Mechanical and Plumbing (E/M/P) drawings. It check
 
 Free limits are placeholders; pricing not yet researched.
 
-## 4. Region to standard recommendation
+## 5. Region to standard recommendation
 
 The tool suggests, the client confirms. Each project stores the **adopted edition and local amendments**, because jurisdictions adopt different editions.
 
@@ -61,10 +66,10 @@ The tool suggests, the client confirms. Each project stores the **adopted editio
 
 Open item: exact SBC part numbers and edition mapping to US codes still need verification before the rule library uses them (see README section 7).
 
-## 5. Architecture sketch
+## 6. Architecture sketch
 
 ```
-Upload (web / phone)
+Upload (web app now; mobile app syncs later)
    │
    ▼
 Document store ── revision tracker (version, date, name, latest flag)
@@ -90,7 +95,7 @@ Outputs: sign-off package (PDF) │ BCF │ RFI drafts │ dashboard
 Audit log: who, what, when, which revision, which rule edition
 ```
 
-## 6. Liability and sign-off workflow
+## 7. Liability and sign-off workflow
 
 1. AI output is labelled **"review aid, not approved"** on every page.
 2. Every flag must be triaged by a named engineer before the package can be issued.
@@ -100,17 +105,18 @@ Audit log: who, what, when, which revision, which rule edition
 
 Licensing boards are starting to publish AI guidance that keeps responsibility with the licensed engineer (e.g. [NCBELS 2025 guidelines](https://www.ncbels.org/wp-content/uploads/2025/07/Guidelines-on-the-Use-of-Artificial-Intelligence-in-Engineering-and-Surveying-Services-FINAL.pdf), [Idaho IPELS 2026 guidance](https://dopl.idaho.gov/wp-content/uploads/2026/07/IPELS-Professional-Engineering-Guidance-Document-2026-01-23.pdf)). Legal review per target market is still needed.
 
-## 7. Phases
+## 8. Phases
 
 | Phase | Scope | Exit criterion |
 |---|---|---|
 | 0 Research | README + PR #1 checker | Done / in review |
-| 1 MVP | PDF upload, revision tracking, 1 region, 1 discipline (start with plumbing or electrical), triage, sign-off package | Pilot engineer uses it on a real project |
+| 1 MVP (web app) | PDF upload, revision tracking, 1 region, 1 discipline (start with plumbing or electrical), triage, sign-off package | Pilot engineer uses it on a real project |
 | 2 Multi-discipline | All E/M/P, 2-3 regions, region recommendation | Flag precision accepted by pilot engineers |
-| 3 Stage 2 | Clash check, phone markups, notes/revision log | As-built loop used on site |
-| 4 Paid modules | Modules from section 3, BCF first | First paying customers |
+| 3 Stage 2 | Clash check, phone markups (mobile browser), notes/revision log | As-built loop used on site |
+| 3b Mobile app | Native mobile app synced with the web app (offline capture, photo markups) | Site team uses it daily |
+| 4 Paid modules | Modules from section 4, BCF first | First paying customers |
 
-## 8. Risks
+## 9. Risks
 
 | Risk | Mitigation |
 |---|---|
@@ -124,4 +130,4 @@ Licensing boards are starting to publish AI guidance that keeps responsibility w
 
 ## References
 - BCF: [buildingSMART](https://www.buildingsmart.org/standards/bsi-standards/bim-collaboration-format-bcf), [NIBS NBIMS-US V3 2.6](https://www.nibs.org/files/pdfs/nbimsv3/NBIMS-US_V3_2.6_BIM_Collaboration_Format_(BCF)_V1.0.pdf), [Wikipedia](https://en.wikipedia.org/wiki/BIM_Collaboration_Format)
-- AI and engineer responsibility: NCBELS and Idaho IPELS links in section 6.
+- AI and engineer responsibility: NCBELS and Idaho IPELS links in section 7.

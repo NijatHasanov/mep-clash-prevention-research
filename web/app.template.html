@@ -1,0 +1,591 @@
+<title>SignOff MEP Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* Layout: drafting-table app. Title-block header, step rail (sidebar on desktop, scroll strip on phone), one work panel. */
+:root{
+  --bg:#eef1f2; --panel:#ffffff; --ink:#18232b; --muted:#5b6a73; --line:#d3dade; --soft:#e4e9ec;
+  --accent:#1d5c8c; --accent-ink:#ffffff; --accent-soft:#dce9f3;
+  --err:#b3261e; --err-soft:#f8dedb; --warn:#8a5a00; --warn-soft:#f6e9c8; --info:#3b5b73; --info-soft:#e0e8ee; --ok:#1f6b45; --ok-soft:#d8eee2;
+  --disc-e:#a06a00; --disc-m:#1d5c8c; --disc-p:#2a7a4b; --disc-fp:#b3261e;
+  --sheet:#fbfcfc; --grid:#e3e8ea;
+  --f-display:"Space Grotesk",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#11181d; --panel:#182229; --ink:#e3eaee; --muted:#93a3ad; --line:#2c3a43; --soft:#22303a;
+  --accent:#6fb1e3; --accent-ink:#0b1a24; --accent-soft:#1d3546;
+  --err:#ff8a80; --err-soft:#43211f; --warn:#f2c46b; --warn-soft:#3b3020; --info:#9fbfd6; --info-soft:#22323d; --ok:#79d3a0; --ok-soft:#1c3529;
+  --disc-e:#f2c46b; --disc-m:#6fb1e3; --disc-p:#79d3a0; --disc-fp:#ff8a80;
+  --sheet:#141d23; --grid:#22303a; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#11181d; --panel:#182229; --ink:#e3eaee; --muted:#93a3ad; --line:#2c3a43; --soft:#22303a;
+  --accent:#6fb1e3; --accent-ink:#0b1a24; --accent-soft:#1d3546;
+  --err:#ff8a80; --err-soft:#43211f; --warn:#f2c46b; --warn-soft:#3b3020; --info:#9fbfd6; --info-soft:#22323d; --ok:#79d3a0; --ok-soft:#1c3529;
+  --disc-e:#f2c46b; --disc-m:#6fb1e3; --disc-p:#79d3a0; --disc-fp:#ff8a80;
+  --sheet:#141d23; --grid:#22303a; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1rem}
+p{margin:0}
+.mono{font-family:var(--f-mono);font-size:.85em}
+.muted{color:var(--muted)}
+button,select,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:.45rem .8rem;cursor:pointer;font-weight:500}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{padding:.25rem .55rem;font-size:.85rem}
+input[type=text],select,textarea{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:.45rem .6rem;width:100%}
+
+/* banner + header */
+.sample{background:var(--warn-soft);color:var(--warn);font-size:.82rem;padding-block:.35rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));text-align:center}
+header.tb{background:var(--panel);border-bottom:1px solid var(--line);padding-block:.75rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;gap:1rem;align-items:center;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:.6rem;font-family:var(--f-display);font-weight:600;font-size:1.1rem}
+.brand svg{flex:none}
+.tb .proj{display:flex;flex-direction:column;min-width:0;flex:1}
+.tb .proj small{color:var(--muted);font-size:.78rem}
+.who{display:flex;align-items:center;gap:.4rem;font-size:.85rem}
+.who input{width:11rem;padding:.3rem .5rem}
+
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);gap:0;max-width:1280px;margin:0 auto}
+nav.rail{border-right:1px solid var(--line);padding:1rem .75rem;display:flex;flex-direction:column;gap:2px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+nav.rail .grp{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:.9rem .5rem .3rem}
+nav.rail a{display:flex;gap:.6rem;align-items:center;text-decoration:none;color:var(--ink);padding:.45rem .55rem;border-radius:6px;font-size:.92rem}
+nav.rail a:hover{background:var(--soft)}
+nav.rail a[aria-current=page]{background:var(--accent-soft);color:var(--accent);font-weight:600}
+nav.rail a .n{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);width:1.4rem}
+nav.rail a .lock{margin-left:auto;font-size:.7rem;color:var(--muted)}
+main{padding-block:1.25rem 3rem;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));min-width:0;display:flex;flex-direction:column;gap:1.1rem}
+@media (max-width:820px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  nav.rail{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--panel);flex-direction:row;overflow-x:auto;max-height:none;border-right:0;border-bottom:1px solid var(--line);padding:.4rem .5rem;scroll-snap-type:x proximity}
+  nav.rail .grp{display:none}
+  nav.rail a{white-space:nowrap;flex:none;scroll-snap-align:start}
+  .who input{width:9rem}
+  .tb{gap:.4rem 1rem}
+  .tb .proj{order:3;flex-basis:100%}
+  .who{margin-left:auto}
+}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--panel)}
+
+.head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-end;flex-wrap:wrap}
+.head p{color:var(--muted);max-width:62ch}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem}
+.row{display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:1rem}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums}
+
+.pill{display:inline-flex;align-items:center;gap:.3rem;border-radius:999px;padding:.08rem .55rem;font-size:.75rem;font-weight:600;white-space:nowrap}
+.pill.err{background:var(--err-soft);color:var(--err)} .pill.warn{background:var(--warn-soft);color:var(--warn)} .pill.info{background:var(--info-soft);color:var(--info)} .pill.ok{background:var(--ok-soft);color:var(--ok)} .pill.neutral{background:var(--soft);color:var(--muted)} .pill.acc{background:var(--accent-soft);color:var(--accent)}
+.disc{display:inline-grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:5px;font-family:var(--f-mono);font-weight:500;font-size:.78rem;border:1.5px solid currentColor;flex:none}
+.disc.E{color:var(--disc-e)} .disc.M{color:var(--disc-m)} .disc.P{color:var(--disc-p)} .disc.FP{color:var(--disc-fp);font-size:.65rem}
+
+/* projects */
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:1rem}
+.pcard{text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:.6rem;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:1rem}
+.pcard:hover{border-color:var(--accent)}
+.meter{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:.2rem .8rem;font-size:.85rem}
+.kv dt{color:var(--muted)} .kv dd{margin:0}
+
+/* drawings */
+.drop{border:1.5px dashed var(--line);border-radius:8px;padding:1.2rem;display:flex;gap:1rem;align-items:center;flex-wrap:wrap;background:var(--panel)}
+.drop.over{border-color:var(--accent);background:var(--accent-soft)}
+.sheetrow{display:flex;gap:.8rem;align-items:flex-start}
+.revs{display:flex;flex-direction:column;gap:.15rem;margin-top:.4rem}
+.rev{display:flex;gap:.6rem;font-size:.82rem;align-items:baseline;flex-wrap:wrap}
+.rev.old{color:var(--muted)}
+
+/* review */
+.tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:.3rem .8rem;cursor:pointer;font-size:.88rem;display:flex;gap:.4rem;align-items:center}
+.tab[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.flag{display:grid;grid-template-columns:4px minmax(0,1fr);background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.flag .stripe.ERROR{background:var(--err)} .flag .stripe.WARNING{background:var(--warn)} .flag .stripe.INFO{background:var(--info)}
+.flag .body{padding:.8rem 1rem;display:flex;flex-direction:column;gap:.5rem;min-width:0}
+.flag .top{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+.flag .id{font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.cites{display:flex;flex-wrap:wrap;gap:.35rem}
+.cite{font-family:var(--f-mono);font-size:.75rem;border:1px solid var(--line);border-radius:4px;padding:.05rem .4rem;cursor:pointer;background:var(--sheet)}
+.cite:hover{border-color:var(--accent)}
+.cite .st{color:var(--muted)}
+.triage{display:flex;gap:.4rem;flex-wrap:wrap;align-items:center;border-top:1px solid var(--line);padding-top:.55rem}
+.triage input{flex:1;min-width:10rem}
+.prop{font-size:.88rem;background:var(--soft);border-radius:6px;padding:.4rem .6rem}
+details.calc summary{cursor:pointer;font-size:.82rem;color:var(--accent)}
+details.calc .tbl{margin-top:.4rem}
+details.calc td{font-family:var(--f-mono);font-size:.75rem;word-break:break-word}
+
+/* sign-off */
+.pkg{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem}
+@media (max-width:900px){.pkg{grid-template-columns:minmax(0,1fr)}}
+.doc{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:1.2rem;display:flex;flex-direction:column;gap:.8rem;position:relative}
+.doc .wm{position:absolute;top:.8rem;right:.8rem;border:2px solid var(--err);color:var(--err);font-family:var(--f-mono);font-size:.7rem;padding:.15rem .4rem;transform:rotate(3deg);letter-spacing:.06em}
+.doc .wm.okk{border-color:var(--ok);color:var(--ok)}
+.checklist{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.35rem;font-size:.9rem}
+.checklist li{display:flex;gap:.5rem;align-items:baseline}
+.ck{font-family:var(--f-mono);width:1.1rem;flex:none}
+.ck.y{color:var(--ok)} .ck.n{color:var(--err)}
+
+/* clash */
+.plan{background:var(--sheet);border:1px solid var(--line);border-radius:8px;overflow-x:auto}
+.plan svg{display:block;width:100%;min-width:560px;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:.8rem;font-size:.78rem;color:var(--muted)}
+.legend span{display:flex;gap:.3rem;align-items:center}
+.legend i{width:14px;height:8px;border-radius:2px;display:inline-block}
+.flagrow{cursor:pointer}
+.flagrow:hover td,.flagrow.sel td{background:var(--accent-soft)}
+
+/* markup */
+.mk{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1rem}
+@media (max-width:900px){.mk{grid-template-columns:minmax(0,1fr)}}
+.sheetview{position:relative;background:var(--sheet);border:1px solid var(--line);border-radius:8px;overflow:hidden;cursor:crosshair;aspect-ratio:4/3;max-width:100%}
+.sheetview svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);background:var(--err);color:#fff;font-family:var(--f-mono);font-size:.7rem;border-radius:10px 10px 10px 0;padding:.1rem .4rem;pointer-events:none;white-space:nowrap}
+.log{list-style:none;padding:0;margin:0;display:flex;flex-direction:column}
+.log li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem .7rem;padding:.55rem 0;border-bottom:1px solid var(--line);font-size:.87rem}
+.log li:last-child{border-bottom:0}
+.log time{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);white-space:nowrap}
+
+/* modules */
+.mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:1rem}
+.mod{display:flex;flex-direction:column;gap:.5rem;border:1px solid var(--line);border-radius:8px;padding:1rem;background:var(--panel)}
+.mod .row{justify-content:space-between}
+.toast{position:fixed;left:50%;bottom:calc(1rem + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:.55rem 1rem;border-radius:6px;font-size:.88rem;z-index:20;max-width:calc(100% - 32px)}
+.dlg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:grid;place-items:center;z-index:30;padding:16px}
+.dlg .card{max-width:560px;width:100%;max-height:85vh;overflow:auto;display:flex;flex-direction:column;gap:.6rem}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="sample" role="note">Prototype with <strong>sample data</strong>. Not a real project. The AI never approves drawings; a named engineer signs off.</div>
+<header class="tb">
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><rect x="1" y="1" width="24" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M6 17l4-4 3 3 7-8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    SignOff MEP
+  </div>
+  <div class="proj"><span id="hdrProj">Projects</span><small id="hdrSub">Web app prototype. Mobile app sync planned for a later stage.</small></div>
+  <label class="who" for="whoName">You are <input id="whoName" type="text" value="Demo reviewer"></label>
+</header>
+
+<div class="shell">
+  <nav class="rail" id="rail" aria-label="Sections"></nav>
+  <main id="main"></main>
+</div>
+<div id="toastHost"></div>
+<div id="dlgHost"></div>
+
+<script>
+// Checker output from PR #1 (checker/samples/output/report.json), inlined unchanged by web/build.py.
+const REPORT = __REPORT__;
+// Checker input geometry (checker/samples/plenum_demo.csv), inlined unchanged by web/build.py.
+const ELEMENTS_CSV = __ELEMENTS__;
+</script>
+<script>
+(function(){
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today = () => new Date().toISOString().slice(0,10);
+const nowStamp = () => { const d=new Date(); return d.toISOString().slice(0,10)+" "+d.toTimeString().slice(0,5); };
+
+/* ---------- sample data ---------- */
+const CITE = REPORT.citations;
+const ELEMENTS = (() => {
+  const lines = ELEMENTS_CSV.trim().split(/\r?\n/); const h = lines[0].split(",");
+  return lines.slice(1).map(l => { const v = l.split(","); const o = {}; h.forEach((k,i)=>o[k]=v[i]); return o; });
+})();
+const CALC = Object.fromEntries((REPORT.calc_log||[]).map(c => [c.id, c]));
+
+const PROJECTS = [
+  {id:"p1", name:"Corridor plenum, Level 1", client:"Sample client A", region:"USA", stage:"In review", sheets:5, flags:"7 open", progress:.55, live:true},
+  {id:"p2", name:"Clinic fit-out, Block B", client:"Sample client B", region:"Saudi Arabia", stage:"Awaiting sign-off", sheets:12, flags:"0 open", progress:.9},
+  {id:"p3", name:"Warehouse electrical upgrade", client:"Sample client C", region:"IEC-based", stage:"Signed off", sheets:4, flags:"0 open", progress:1},
+];
+
+const DEFAULT_SHEETS = [
+  {code:"E-101", title:"Lighting and power plan, Level 1", disc:"E", revs:[{rev:"A",date:"2026-11-04",by:"R. Malik (EE designer)"},{rev:"B",date:"2026-11-21",by:"R. Malik (EE designer)"}]},
+  {code:"E-601", title:"Panel schedule LP-2A", disc:"E", revs:[{rev:"A",date:"2026-11-04",by:"R. Malik (EE designer)"}]},
+  {code:"M-201", title:"HVAC supply plan, Level 1", disc:"M", revs:[{rev:"A",date:"2026-11-06",by:"J. Ortega (ME designer)"},{rev:"B",date:"2026-11-18",by:"J. Ortega (ME designer)"},{rev:"C",date:"2026-11-28",by:"J. Ortega (ME designer)"}]},
+  {code:"P-301", title:"Sanitary and domestic water, Level 1", disc:"P", revs:[{rev:"A",date:"2026-11-07",by:"L. Chen (PE designer)"},{rev:"B",date:"2026-11-25",by:"L. Chen (PE designer)"}]},
+  {code:"FP-101", title:"Sprinkler layout, Level 1", disc:"FP", revs:[{rev:"A",date:"2026-11-10",by:"K. Haddad (FP designer)"}]},
+];
+
+const REGIONS = {
+  "USA": {E:"NEC (NFPA 70)", M:"IMC, ASHRAE 90.1 / 62.1", P:"IPC or UPC (by state)", FP:"NFPA 13 / 72 / 101, IFC", note:"Store the edition your jurisdiction adopted, plus local amendments."},
+  "Saudi Arabia": {E:"SBC electrical part", M:"SBC mechanical + energy parts", P:"SBC plumbing part", FP:"SBC fire part", note:"SBC part numbers and edition mapping are not verified yet. The rule library will not use them until checked."},
+  "IEC-based regions": {E:"IEC 60364 + national rules", M:"Local code + ASHRAE where adopted", P:"Local code", FP:"Local code + NFPA where adopted", note:"Pick the national code; the tool lists which rules it can and cannot check."},
+};
+
+// Stage 1 review flags. Each one maps to a flag from the PR #1 checker run (same citation ids),
+// re-framed per discipline sheet. Sample only.
+const DISC_NAMES = {E:"Electrical", M:"Mechanical", P:"Plumbing", FP:"Fire protection"};
+const REVIEW = [
+  {id:"R-E1", disc:"E", sheet:"E-101", src:"F007"},
+  {id:"R-E2", disc:"E", sheet:"E-101", src:"F006"},
+  {id:"R-E3", disc:"E", sheet:"E-101", src:"F010"},
+  {id:"R-M1", disc:"M", sheet:"M-201", src:"F002"},
+  {id:"R-M2", disc:"M", sheet:"M-201", src:"F012"},
+  {id:"R-M3", disc:"M", sheet:"M-201", src:"F013"},
+  {id:"R-P1", disc:"P", sheet:"P-301", src:"F009"},
+  {id:"R-P2", disc:"P", sheet:"P-301", src:"F015"},
+  {id:"R-P3", disc:"P", sheet:"P-301", src:"F014"},
+  {id:"R-F1", disc:"FP", sheet:"FP-101", src:"F008"},
+  {id:"R-F2", disc:"FP", sheet:"FP-101", src:"F001"},
+].map(r => ({...r, flag: REPORT.flags.find(f => f.id === r.src)}));
+
+const MODULES = [
+  {name:"Cross-discipline checks", what:"Schedule vs plan and spec vs drawing, across E/M/P."},
+  {name:"Submittal log + submittal-vs-model", what:"Compare approved submittal sizes, connections and coil pull space against placed families."},
+  {name:"RFI drafts", what:"Draft RFIs from accepted flags, with sheet, grid and citation filled in."},
+  {name:"Site photo vs drawing", what:"Compare site photos with the latest revision and flag differences."},
+  {name:"Sizing calcs with logs", what:"Deterministic branch, duct and pipe sizing with a full calc log."},
+  {name:"Issue dashboard", what:"Open issues by discipline, severity and cost risk."},
+  {name:"BCF export", what:"Send flags to Revit or Navisworks as BCF topics."},
+];
+
+/* ---------- state ---------- */
+const KEY = "signoff-mep-proto-v1";
+function fresh(){ return {
+  sheets: JSON.parse(JSON.stringify(DEFAULT_SHEETS)),
+  region:"USA", editions:{E:"NEC 2023", M:"IMC 2021", P:"IPC 2018", FP:"NFPA 13 2022"}, stdConfirmed:false,
+  triage:{}, signoff:null, sentToClient:null,
+  pins:[{x:.38,y:.42,sheet:"P-301",note:"GD1 relaid at site, fall checked with level. Matches Rev B.",by:"S. Nasser (site engineer)",date:"2026-11-30 09:12"}],
+  log:[
+    {date:"2026-11-28 16:40",name:"J. Ortega (ME designer)",what:"Uploaded M-201 Rev C"},
+    {date:"2026-11-29 10:05",name:"A. Rahman (BIM coordinator)",what:"Ran clash check on corridor plenum model (15 elements)"},
+    {date:"2026-11-30 09:12",name:"S. Nasser (site engineer)",what:"Added as-built markup on P-301 Rev B"},
+  ],
+}; }
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)) || fresh(); } catch(e){ S = fresh(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function me(){ return ($("#whoName").value || "Demo reviewer").trim(); }
+try { const n = localStorage.getItem(KEY+"-name"); if(n) $("#whoName").value = n; } catch(e){}
+$("#whoName").addEventListener("change", () => { try{ localStorage.setItem(KEY+"-name", me()); }catch(e){} });
+function log(what){ S.log.push({date:nowStamp(), name:me(), what}); save(); }
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; $("#toastHost").replaceChildren(t); setTimeout(()=>t.remove(),2600); }
+const latest = sh => sh.revs[sh.revs.length-1];
+const sevPill = s => `<span class="pill ${s==="ERROR"?"err":s==="WARNING"?"warn":"info"}">${s==="ERROR"?"Error":s==="WARNING"?"Warning":"Info"}</span>`;
+const disc = d => `<span class="disc ${d}" title="${DISC_NAMES[d]}">${d}</span>`;
+
+/* ---------- routing ---------- */
+const PAGES = [
+  {id:"projects", label:"Projects", grp:"Workspace"},
+  {id:"drawings", label:"Drawings + revisions", grp:"Stage 1: review", n:"1"},
+  {id:"standard", label:"Region + standard", grp:"Stage 1: review", n:"2"},
+  {id:"review", label:"Review results", grp:"Stage 1: review", n:"3"},
+  {id:"signoff", label:"Sign-off package", grp:"Stage 1: review", n:"4"},
+  {id:"clash", label:"Clash check", grp:"Stage 2: site", n:"5"},
+  {id:"asbuilt", label:"As-built markups", grp:"Stage 2: site", n:"6"},
+  {id:"modules", label:"Paid modules", grp:"Options", lock:true},
+];
+function route(){
+  const id = (location.hash||"").slice(1);
+  const page = PAGES.find(p => p.id === id) ? id : "projects";
+  renderRail(page);
+  const p1 = PROJECTS[0];
+  $("#hdrProj").textContent = page==="projects" ? "Projects" : p1.name;
+  $("#hdrSub").textContent = page==="projects" ? "Web app prototype. Mobile app sync planned for a later stage." : `${p1.client} · ${S.region} · latest revisions tracked`;
+  ({projects,drawings,standard,review,signoff,clash,asbuilt,modules})[page]();
+  $("#main").focus?.();
+}
+function renderRail(cur){
+  let g=null, h="";
+  PAGES.forEach(p => {
+    if(p.grp!==g){ h+=`<div class="grp">${p.grp}</div>`; g=p.grp; }
+    h+=`<a href="#${p.id}" ${p.id===cur?'aria-current="page"':""}><span class="n">${p.n||""}</span>${p.label}${p.lock?'<span class="lock">PAID</span>':""}</a>`;
+  });
+  $("#rail").innerHTML = h;
+  const a = $("#rail a[aria-current]"); if(a && matchMedia("(max-width:820px)").matches) a.scrollIntoView({inline:"center",block:"nearest"});
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- triage helpers ---------- */
+function counts(){
+  const c={total:REVIEW.length, open:0, acc:0, rej:0, err:0};
+  REVIEW.forEach(r => { const t=S.triage[r.id]; if(!t) c.open++; else if(t.status==="accepted") c.acc++; else c.rej++; if(r.flag.severity==="ERROR") c.err++; });
+  return c;
+}
+
+/* ---------- pages ---------- */
+function projects(){
+  const c = counts();
+  PROJECTS[0].flags = `${c.open} open of ${c.total}`;
+  PROJECTS[0].progress = (c.total-c.open)/c.total*.6 + (S.stdConfirmed?.2:0) + (S.signoff?.2:0);
+  PROJECTS[0].stage = S.signoff ? "Signed off" : c.open ? "In review" : "Awaiting sign-off";
+  $("#main").innerHTML = `
+  <div class="head"><div><h1>Projects</h1><p>Each project keeps every drawing revision and shows which one is latest. Open the first project to click through the full flow.</p></div>
+  <button class="btn" id="newProj">New project</button></div>
+  <div class="plist">${PROJECTS.map(p=>`
+    <button class="pcard" data-p="${p.id}">
+      <div class="row" style="justify-content:space-between;width:100%"><h3>${esc(p.name)}</h3><span class="pill ${p.stage==="Signed off"?"ok":p.stage==="In review"?"warn":"acc"}">${p.stage}</span></div>
+      <dl class="kv"><dt>Client</dt><dd>${p.client}</dd><dt>Region</dt><dd>${p.region}</dd><dt>Sheets</dt><dd>${p.sheets}</dd><dt>Flags</dt><dd>${p.flags}</dd></dl>
+      <div class="meter" aria-label="Progress"><i style="width:${Math.round(p.progress*100)}%"></i></div>
+      <span class="muted" style="font-size:.8rem">${p.live?"Open project":"Sample card only in this prototype"}</span>
+    </button>`).join("")}</div>
+  <div class="card"><h3>Coming later: mobile app</h3><p class="muted" style="margin-top:.3rem">Same account and projects on the phone. Site markups, photos and notes sync back to this web app with date and name.</p></div>`;
+  document.querySelectorAll(".pcard").forEach(b => b.onclick = () => b.dataset.p==="p1" ? (location.hash="drawings") : toast("Sample card. Open “Corridor plenum, Level 1” to try the flow."));
+  $("#newProj").onclick = () => toast("Project creation is not part of this prototype.");
+}
+
+function drawings(){
+  $("#main").innerHTML = `
+  <div class="head"><div><h1>Drawings + revisions</h1><p>Upload E/M/P sheets. Every upload becomes a new revision; older ones stay read-only for the audit trail.</p></div></div>
+  <div class="drop" id="drop">
+    <svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0l-4 4m4-4l4 4M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+    <div style="flex:1;min-width:12rem"><strong>Drop PDF sheets here</strong><p class="muted" style="font-size:.85rem">Name files like <span class="mono">M-201_RevD.pdf</span> to update a sheet. Files stay in your browser; nothing is uploaded.</p></div>
+    <label class="btn primary" for="fileIn">Choose files</label><input id="fileIn" type="file" accept=".pdf,.dwg,.ifc,.rvt" multiple hidden>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Sheet</th><th>Latest</th><th>Revision history</th><th></th></tr></thead>
+    <tbody>${S.sheets.map((sh,i)=>`<tr>
+      <td><div class="sheetrow">${disc(sh.disc)}<div><strong class="mono">${sh.code}</strong><div class="muted" style="font-size:.85rem">${esc(sh.title)}</div></div></div></td>
+      <td><span class="pill ok">Rev ${latest(sh).rev}</span><div class="muted mono" style="font-size:.75rem;margin-top:.2rem">${latest(sh).date}</div></td>
+      <td><div class="revs">${sh.revs.slice().reverse().map((r,j)=>`<div class="rev ${j?"old":""}"><span class="mono">Rev ${r.rev}</span><span class="mono">${r.date}</span><span>${esc(r.by)}</span>${j?'<span class="pill neutral">read-only</span>':'<span class="pill acc">latest</span>'}</div>`).join("")}</div></td>
+      <td><button class="btn sm" data-i="${i}">Add revision</button></td></tr>`).join("")}</tbody></table></div>
+  ${S.signoff?`<div class="card" style="border-color:var(--warn)"><strong>Signed off on ${S.signoff.date}.</strong> <span class="muted">Uploading a new revision voids the sign-off and the sheet must be reviewed again.</span></div>`:""}
+  <div class="row"><a class="btn primary" href="#standard">Next: region + standard</a></div>`;
+  document.querySelectorAll("button[data-i]").forEach(b => b.onclick = () => addRev(S.sheets[+b.dataset.i]));
+  const fi=$("#fileIn"), dz=$("#drop");
+  fi.onchange = () => handleFiles(fi.files);
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add("over"); };
+  dz.ondragleave = () => dz.classList.remove("over");
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove("over"); handleFiles(e.dataTransfer.files); };
+}
+function nextRev(r){ return /^[A-Y]$/.test(r) ? String.fromCharCode(r.charCodeAt(0)+1) : r+"1"; }
+function addRev(sh, file){
+  const r = nextRev(latest(sh).rev);
+  sh.revs.push({rev:r, date:today(), by:me(), file:file||null});
+  let msg = `${sh.code} Rev ${r} is now latest`;
+  if(S.signoff){ S.signoff=null; S.sentToClient=null; msg += ". Sign-off voided"; log(`Sign-off voided by new revision ${sh.code} Rev ${r}`); }
+  log(`Uploaded ${sh.code} Rev ${r}${file?` (${file})`:""}`);
+  save(); toast(msg); drawings();
+}
+function handleFiles(list){
+  [...list].forEach(f => {
+    const code = (f.name.match(/^([A-Z]{1,2}-\d{3})/i)||[])[1];
+    let sh = code && S.sheets.find(s => s.code.toUpperCase()===code.toUpperCase());
+    if(!sh){ const d = /^FP/i.test(f.name)?"FP":/^M/i.test(f.name)?"M":/^P/i.test(f.name)?"P":"E";
+      sh = {code: code? code.toUpperCase() : f.name.replace(/\.[^.]+$/,"").slice(0,14), title:"New sheet (uploaded)", disc:d, revs:[]};
+      S.sheets.push(sh); sh.revs.push({rev:"A",date:today(),by:me(),file:f.name}); log(`Uploaded new sheet ${sh.code} Rev A (${f.name})`); save(); toast(`${sh.code} added as Rev A`); drawings(); }
+    else addRev(sh, f.name);
+  });
+}
+
+function standard(){
+  const R = REGIONS[S.region];
+  $("#main").innerHTML = `
+  <div class="head"><div><h1>Region + standard</h1><p>Pick a region and the tool recommends a standard set. You can change any line. Review starts only after the client confirms.</p></div></div>
+  <div class="grid2">
+    <div class="card" style="display:flex;flex-direction:column;gap:.7rem">
+      <label for="regionSel"><strong>Project region</strong></label>
+      <select id="regionSel">${Object.keys(REGIONS).map(k=>`<option ${k===S.region?"selected":""}>${k}</option>`).join("")}</select>
+      <p class="muted" style="font-size:.85rem">${R.note}</p>
+      <div class="row">${S.stdConfirmed?`<span class="pill ok">Confirmed by client</span><button class="btn sm" id="unconf">Change</button>`:`<button class="btn primary" id="conf">Confirm standards</button>`}</div>
+    </div>
+    <div class="tbl"><table><thead><tr><th>Discipline</th><th>Recommended</th><th>Adopted edition</th></tr></thead><tbody>
+      ${["E","M","P","FP"].map(d=>`<tr><td><div class="row">${disc(d)} ${DISC_NAMES[d]}</div></td><td>${R[d]}</td><td><input type="text" id="ed-${d}" value="${esc(S.editions[d]||"")}" ${S.stdConfirmed?"disabled":""} aria-label="${DISC_NAMES[d]} edition"></td></tr>`).join("")}
+    </tbody></table></div>
+  </div>
+  <p class="muted" style="font-size:.82rem">Source for the region table: docs/PRODUCT_PLAN.md section 4. Editions shown are sample entries; set the ones your jurisdiction adopted.</p>
+  <div class="row"><a class="btn" href="#drawings">Back</a><a class="btn primary" href="#review">Next: review results</a></div>`;
+  $("#regionSel").onchange = e => { S.region=e.target.value; S.stdConfirmed=false; save(); standard(); };
+  ["E","M","P","FP"].forEach(d => { const i=$("#ed-"+d); i.onchange = () => { S.editions[d]=i.value; save(); }; });
+  if($("#conf")) $("#conf").onclick = () => { S.stdConfirmed=true; log(`Confirmed standards for ${S.region}: ${Object.values(S.editions).join(", ")}`); save(); toast("Standards confirmed"); standard(); };
+  if($("#unconf")) $("#unconf").onclick = () => { S.stdConfirmed=false; save(); standard(); };
+}
+
+let reviewTab = "all";
+function citeChips(ids){ return `<div class="cites">${ids.map(id=>{const c=CITE[id]; return `<button class="cite" data-cite="${id}">${id} <span class="st">${c?c.status:""}</span></button>`;}).join("")}</div>`; }
+function calcTable(ids){
+  const rows = ids.map(id=>CALC[id]).filter(Boolean);
+  if(!rows.length) return "";
+  return `<details class="calc"><summary>Calc log (${rows.map(r=>r.id).join(", ")})</summary><div class="tbl"><table><thead><tr><th>Id</th><th>Step</th><th>Formula</th><th>Result</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${r.id}</td><td>${esc(r.step)}</td><td>${esc(r.formula)}</td><td>${esc(r.result)}</td></tr>`).join("")}</tbody></table></div></details>`;
+}
+function review(){
+  const c = counts();
+  const list = REVIEW.filter(r => reviewTab==="all" || r.disc===reviewTab);
+  $("#main").innerHTML = `
+  <div class="head"><div><h1>Review results</h1><p>Each flag cites its rule and, where a number is involved, its calc log. Accept or reject every flag with a reason before the package can go out.</p></div>
+    <div class="row"><span class="pill neutral">${c.open} open</span><span class="pill ok">${c.acc} accepted</span><span class="pill info">${c.rej} rejected</span></div></div>
+  ${S.stdConfirmed?"":`<div class="card" style="border-color:var(--warn)"><strong>Standards not confirmed yet.</strong> <a href="#standard">Confirm them</a> to make this review official. Results below are sample output.</div>`}
+  <div class="tabs" role="group" aria-label="Discipline">${["all","E","M","P","FP"].map(d=>`<button class="tab" data-t="${d}" aria-pressed="${reviewTab===d}">${d==="all"?"All":`${DISC_NAMES[d]}`} <span class="mono">${d==="all"?REVIEW.length:REVIEW.filter(r=>r.disc===d).length}</span></button>`).join("")}</div>
+  <div style="display:flex;flex-direction:column;gap:.7rem">${list.map(r=>{ const f=r.flag, t=S.triage[r.id]; const sh=S.sheets.find(s=>s.code===r.sheet);
+    return `<article class="flag"><div class="stripe ${f.severity}"></div><div class="body">
+      <div class="top">${disc(r.disc)}${sevPill(f.severity)}<span class="id">${r.id} · ${r.sheet} Rev ${sh?latest(sh).rev:"?"} · checker ${f.id} · ${f.kind}</span></div>
+      <p>${esc(f.message)}</p>
+      ${f.proposal&&f.proposal!=="-"?`<div class="prop"><strong>Proposed action:</strong> ${esc(f.proposal)}</div>`:""}
+      ${citeChips(f.citations)}
+      ${calcTable(f.calc_ids||[])}
+      <div class="triage">${t?`<span class="pill ${t.status==="accepted"?"ok":"info"}">${t.status==="accepted"?"Accepted":"Rejected"}</span><span class="muted" style="font-size:.82rem">${esc(t.reason||"no reason")} · ${esc(t.by)} · ${t.date}</span><button class="btn sm" data-undo="${r.id}">Undo</button>`:
+      `<input type="text" id="why-${r.id}" placeholder="Reason (required to reject)" aria-label="Reason for ${r.id}"><button class="btn sm" data-acc="${r.id}">Accept</button><button class="btn sm" data-rej="${r.id}">Reject</button>`}</div>
+    </div></article>`;}).join("")}</div>
+  <div class="row"><a class="btn" href="#standard">Back</a><a class="btn primary" href="#signoff">Next: sign-off package</a></div>`;
+  document.querySelectorAll(".tab").forEach(b => b.onclick = () => { reviewTab=b.dataset.t; review(); });
+  document.querySelectorAll("[data-acc],[data-rej]").forEach(b => b.onclick = () => {
+    const id=b.dataset.acc||b.dataset.rej, acc=!!b.dataset.acc, why=$("#why-"+id).value.trim();
+    if(!acc && !why){ toast("Add a reason before rejecting"); $("#why-"+id).focus(); return; }
+    S.triage[id]={status:acc?"accepted":"rejected", reason:why, by:me(), date:nowStamp()};
+    log(`${acc?"Accepted":"Rejected"} flag ${id}${why?`: ${why}`:""}`); save(); review();
+  });
+  document.querySelectorAll("[data-undo]").forEach(b => b.onclick = () => { delete S.triage[b.dataset.undo]; save(); review(); });
+  bindCites();
+}
+function bindCites(){
+  document.querySelectorAll("[data-cite]").forEach(b => b.onclick = () => {
+    const c = CITE[b.dataset.cite]; if(!c) return;
+    $("#dlgHost").innerHTML = `<div class="dlg" id="dlg"><div class="card" role="dialog" aria-modal="true" aria-labelledby="dlgT">
+      <div class="row" style="justify-content:space-between"><h2 id="dlgT" class="mono">${esc(c.id)}</h2><span class="pill ${c.status.startsWith("VERIFIED")?"ok":c.status==="FORMULA"?"acc":"warn"}">${esc(c.status)}</span></div>
+      <p>${esc(c.text)}</p><p class="muted" style="font-size:.85rem"><strong>Edition:</strong> ${esc(c.edition)}</p>
+      ${c.sources&&c.sources.length?`<div style="font-size:.82rem;overflow-wrap:anywhere"><strong>Sources</strong><ul style="margin:.3rem 0 0;padding-left:1.1rem">${c.sources.map(s=>`<li><a href="${esc(s)}" target="_blank" rel="noopener">${esc(s)}</a></li>`).join("")}</ul></div>`:""}
+      <p class="muted" style="font-size:.78rem">Status VERIFIED-2+ means two or more sources agreed. PROPOSAL, ASSUMPTION and UNVERIFIED are not backed by a verified code value.</p>
+      <div class="row"><button class="btn" id="dlgClose">Close</button></div></div></div>`;
+    const close = () => $("#dlgHost").innerHTML="";
+    $("#dlgClose").onclick = close; $("#dlg").onclick = e => { if(e.target.id==="dlg") close(); };
+    $("#dlgClose").focus();
+  });
+}
+document.addEventListener("keydown", e => { if(e.key==="Escape") $("#dlgHost").innerHTML=""; });
+
+function signoff(){
+  const c = counts();
+  const ready = c.open===0 && S.stdConfirmed;
+  const rev = S.sheets.map(s=>`${s.code} Rev ${latest(s).rev}`).join(", ");
+  $("#main").innerHTML = `
+  <div class="head"><div><h1>Sign-off package</h1><p>The tool prepares the package. Only a named design or senior engineer can sign it off. If any sheet changes after sign-off, the sign-off is voided.</p></div></div>
+  <div class="pkg">
+    <div class="doc">
+      <span class="wm ${S.signoff?"okk":""}">${S.signoff?"SIGNED OFF BY ENGINEER":"REVIEW AID · NOT APPROVED"}</span>
+      <div><div class="muted" style="font-size:.75rem;letter-spacing:.06em;text-transform:uppercase">Ready-for-sign-off package · sample</div><h2 style="margin-top:.2rem">${PROJECTS[0].name}</h2></div>
+      <dl class="kv"><dt>Client</dt><dd>${PROJECTS[0].client}</dd><dt>Region</dt><dd>${S.region}</dd><dt>Standards</dt><dd>${Object.values(S.editions).map(esc).join(" · ")}</dd><dt>Revisions</dt><dd class="mono" style="font-size:.8rem">${rev}</dd><dt>Prepared</dt><dd>${today()}</dd></dl>
+      <div class="tbl"><table><thead><tr><th>Flag</th><th>Sev.</th><th>Decision</th></tr></thead><tbody>
+        ${REVIEW.map(r=>{const t=S.triage[r.id];return `<tr><td><span class="mono">${r.id}</span> <span class="muted">${esc(r.flag.kind)}</span></td><td>${sevPill(r.flag.severity)}</td><td>${t?(t.status==="accepted"?'<span class="pill ok">Accepted</span>':'<span class="pill info">Rejected</span>'):'<span class="pill neutral">Open</span>'}</td></tr>`;}).join("")}
+      </tbody></table></div>
+      <p class="muted" style="font-size:.8rem">Contents: flag list with citations, calc logs, marked-up sheets, scope of checks run. Scope note: checks not listed here were not run.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1rem">
+      <div class="card"><h3>Before it can go out</h3><ul class="checklist" style="margin-top:.5rem">
+        <li><span class="ck ${S.stdConfirmed?"y":"n"}">${S.stdConfirmed?"✓":"✗"}</span>Client confirmed standards ${S.stdConfirmed?"":'· <a href="#standard">confirm</a>'}</li>
+        <li><span class="ck ${c.open?"n":"y"}">${c.open?"✗":"✓"}</span>Every flag triaged (${c.total-c.open}/${c.total}) ${c.open?'· <a href="#review">triage</a>':""}</li>
+        <li><span class="ck ${S.signoff?"y":"n"}">${S.signoff?"✓":"✗"}</span>Senior engineer sign-off</li>
+      </ul></div>
+      <div class="card" style="display:flex;flex-direction:column;gap:.6rem">
+        <h3>Send to client</h3>
+        ${S.sentToClient?`<p><span class="pill ok">Sent ${S.sentToClient.date}</span> <span class="muted" style="font-size:.85rem">by ${esc(S.sentToClient.by)}</span></p>`:
+        `<p class="muted" style="font-size:.88rem">Sends the package as “ready for sign-off”, so the client can line up approval while the engineer signs.</p><button class="btn" id="send" ${ready?"":"disabled"}>Send package to client</button>`}
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;gap:.6rem">
+        <h3>Engineer sign-off</h3>
+        ${S.signoff?`<dl class="kv"><dt>Engineer</dt><dd>${esc(S.signoff.name)}</dd><dt>Reg. no.</dt><dd>${esc(S.signoff.reg||"not given")}</dd><dt>Date</dt><dd>${S.signoff.date}</dd><dt>Revisions</dt><dd class="mono" style="font-size:.78rem">${esc(S.signoff.rev)}</dd></dl><button class="btn sm" id="revoke">Withdraw sign-off</button>`:
+        `<label for="engName" class="muted" style="font-size:.85rem">Engineer name</label><input type="text" id="engName" value="${esc(me())}">
+         <label for="engReg" class="muted" style="font-size:.85rem">Licence / registration no. (optional)</label><input type="text" id="engReg" placeholder="e.g. PE-00000 (sample)">
+         <button class="btn primary" id="sign" ${ready?"":"disabled"}>Sign off as engineer</button>
+         ${ready?"":'<p class="muted" style="font-size:.8rem">Finish the checklist above first.</p>'}`}
+      </div>
+    </div>
+  </div>`;
+  if($("#send")) $("#send").onclick = () => { S.sentToClient={date:nowStamp(),by:me()}; log("Sent ready-for-sign-off package to client"); save(); toast("Package marked as sent (prototype, no email sent)"); signoff(); };
+  if($("#sign")) $("#sign").onclick = () => { const n=$("#engName").value.trim(); if(!n){toast("Enter the engineer's name");return;} S.signoff={name:n, reg:$("#engReg").value.trim(), date:nowStamp(), rev}; log(`Signed off package (${rev})`); save(); toast("Signed off"); signoff(); };
+  if($("#revoke")) $("#revoke").onclick = () => { S.signoff=null; log("Withdrew sign-off"); save(); signoff(); };
+}
+
+let clashSel = null;
+const CAT_COLOR = {beam:"var(--muted)",duct:"var(--disc-m)",hvac_equipment:"var(--disc-m)",sanitary_drain:"var(--disc-p)",condensate:"var(--disc-p)",pressurized_pipe:"var(--accent)",sprinkler:"var(--disc-fp)",sprinkler_head:"var(--disc-fp)",cable_tray:"var(--disc-e)",conduit:"var(--disc-e)",electrical_panel:"var(--disc-e)"};
+function clash(){
+  const fl = REPORT.flags;
+  const n = s => fl.filter(f=>f.severity===s).length;
+  const sel = clashSel && fl.find(f=>f.id===clashSel);
+  const hi = new Set(sel?sel.elements:[]);
+  // plan view: x 0..12000 mm, y 0..3000 mm, drawn top-down. Geometry straight from the checker input CSV.
+  const W=12000,H=3000,pad=300, sx=v=>+v+pad, sy=v=>H-(+v)+pad;
+  const shapes = ELEMENTS.slice().sort((a,b)=>(+b.x_max-+b.x_min)*(+b.y_max-+b.y_min)-(+a.x_max-+a.x_min)*(+a.y_max-+a.y_min)).map(e=>{
+    const x=sx(e.x_min), y=sy(e.y_max), w=Math.max(+e.x_max-+e.x_min,40), h=Math.max(+e.y_max-+e.y_min,40); const on=hi.has(e.id);
+    return `<g><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${CAT_COLOR[e.category]||"var(--muted)"}" fill-opacity="${on?.55:.14}" stroke="${CAT_COLOR[e.category]||"var(--muted)"}" stroke-width="${on?40:14}"><title>${e.id} ${esc(e.name)}</title></rect>${(w>600||on)?`<text x="${x+40}" y="${y+Math.min(h,400)/2+60}" font-size="150" font-family="IBM Plex Mono, monospace" fill="var(--ink)" ${on?'font-weight="600"':""}>${e.id}</text>`:""}</g>`;
+  }).join("");
+  const grid = Array.from({length:13},(_,i)=>`<line x1="${i*1000+pad}" y1="${pad}" x2="${i*1000+pad}" y2="${H+pad}" stroke="var(--grid)" stroke-width="10"/>`).join("");
+  $("#main").innerHTML = `
+  <div class="head"><div><h1>Clash check</h1><p>Real output from the PR #1 checker on its synthetic corridor model: ${REPORT.element_count} elements, ${n("ERROR")} errors, ${n("WARNING")} warnings, ${n("INFO")} info. Numbers come from the checker; this screen only displays them.</p></div></div>
+  <div class="plan"><svg viewBox="0 0 ${W+pad*2} ${H+pad*2+250}" role="img" aria-label="Plan view of plenum elements">
+    <rect x="${pad}" y="${pad}" width="${W}" height="${H}" fill="none" stroke="var(--line)" stroke-width="16"/>${grid}${shapes}
+    <text x="${pad}" y="${H+pad+220}" font-size="150" font-family="IBM Plex Mono, monospace" fill="var(--muted)">Plan view, 12.0 m × 3.0 m corridor · grid 1 m · ${sel?`showing ${sel.id}: ${sel.elements.join(", ")}`:"tap a flag to highlight it"}</text>
+  </svg></div>
+  <div class="legend">${[["Structure","beam"],["HVAC","duct"],["Gravity drainage","sanitary_drain"],["Pressurized pipe","pressurized_pipe"],["Fire protection","sprinkler"],["Electrical","cable_tray"]].map(([l,c])=>`<span><i style="background:${CAT_COLOR[c]}"></i>${l}</span>`).join("")}</div>
+  <div class="tbl"><table><thead><tr><th>Flag</th><th>Sev.</th><th>Check</th><th>Finding</th><th>Proposed action</th><th>Cites</th></tr></thead><tbody>
+  ${fl.map(f=>`<tr class="flagrow ${clashSel===f.id?"sel":""}" data-f="${f.id}" tabindex="0"><td class="mono">${f.id}</td><td>${sevPill(f.severity)}</td><td class="mono" style="font-size:.75rem">${f.kind}</td><td>${esc(f.message)}</td><td>${esc(f.proposal||"-")}</td><td>${citeChips(f.citations)}</td></tr>`).join("")}
+  </tbody></table></div>
+  <div class="grid2">
+    <div class="card"><h3>Checks passed</h3><ul style="margin:.4rem 0 0;padding-left:1.1rem;font-size:.88rem">${REPORT.passes.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>
+    <div class="card"><h3>Routing hierarchy in use</h3><p class="muted" style="font-size:.85rem;margin-top:.3rem">${esc(REPORT.hierarchy)}. Status: proposal, overridable per project.</p></div>
+  </div>
+  <div class="row"><button class="btn" id="bcf">Export to BCF</button><span class="muted" style="font-size:.82rem">BCF export is a paid module.</span></div>`;
+  document.querySelectorAll(".flagrow").forEach(r => { const go=()=>{ clashSel = clashSel===r.dataset.f?null:r.dataset.f; clash(); document.querySelector(".plan").scrollIntoView({block:"nearest",behavior:"smooth"}); }; r.onclick=e=>{ if(e.target.closest("[data-cite]")) return; go(); }; r.onkeydown=e=>{ if(e.key==="Enter") go(); }; });
+  $("#bcf").onclick = () => location.hash="modules";
+  bindCites();
+}
+
+let mkSheet = "P-301";
+function asbuilt(){
+  const sh = S.sheets.find(s=>s.code===mkSheet) || S.sheets[0];
+  const pins = S.pins.filter(p=>p.sheet===sh.code);
+  $("#main").innerHTML = `
+  <div class="head"><div><h1>As-built markups</h1><p>Tap the sheet to drop a pin and add a note. On site this will run in the mobile app and sync here. Every note and change is logged with date and name.</p></div></div>
+  <div class="mk">
+    <div style="display:flex;flex-direction:column;gap:.6rem;min-width:0">
+      <div class="row"><label for="mkSel" class="muted">Sheet</label><select id="mkSel" style="width:auto">${S.sheets.map(s=>`<option value="${s.code}" ${s.code===sh.code?"selected":""}>${s.code} Rev ${latest(s).rev}</option>`).join("")}</select></div>
+      <div class="sheetview" id="sv">${sheetArt(sh)}${pins.map((p,i)=>`<span class="pin" style="left:${p.x*100}%;top:${p.y*100}%">${i+1}</span>`).join("")}</div>
+      <div class="card" id="noteBox" hidden><label for="noteIn"><strong>Note for new pin</strong></label><textarea id="noteIn" rows="2" style="margin-top:.4rem" placeholder="What changed on site?"></textarea>
+        <div class="row" style="margin-top:.5rem"><button class="btn primary" id="saveNote">Save markup</button><button class="btn" id="cancelNote">Cancel</button><span class="muted" style="font-size:.8rem">Photo attach comes with the mobile app.</span></div></div>
+      ${pins.length?`<ol style="margin:0;padding-left:1.2rem;font-size:.88rem;display:flex;flex-direction:column;gap:.3rem">${pins.map(p=>`<li>${esc(p.note)} <span class="muted">· ${esc(p.by)} · ${p.date}</span></li>`).join("")}</ol>`:'<p class="muted" style="font-size:.88rem">No markups on this sheet yet.</p>'}
+    </div>
+    <div class="card"><h3>Notes + revision log</h3><ul class="log" style="margin-top:.4rem">${S.log.slice().reverse().map(l=>`<li><time>${l.date}</time><span><strong>${esc(l.name)}</strong> ${esc(l.what)}</span></li>`).join("")}</ul>
+      <button class="btn sm" id="reset" style="margin-top:.6rem">Reset sample data</button></div>
+  </div>`;
+  let pending=null;
+  $("#mkSel").onchange = e => { mkSheet=e.target.value; asbuilt(); };
+  $("#sv").onclick = e => { const r=e.currentTarget.getBoundingClientRect(); pending={x:(e.clientX-r.left)/r.width, y:(e.clientY-r.top)/r.height};
+    document.querySelectorAll(".pin.tmp").forEach(p=>p.remove()); const p=document.createElement("span"); p.className="pin tmp"; p.style.left=pending.x*100+"%"; p.style.top=pending.y*100+"%"; p.textContent="new"; e.currentTarget.appendChild(p);
+    $("#noteBox").hidden=false; $("#noteIn").focus(); };
+  $("#cancelNote").onclick = () => asbuilt();
+  $("#saveNote").onclick = () => { const t=$("#noteIn").value.trim(); if(!pending||!t){ toast("Write a note first"); return; }
+    S.pins.push({...pending, sheet:sh.code, note:t, by:me(), date:nowStamp()}); log(`Added as-built markup on ${sh.code} Rev ${latest(sh).rev}: ${t}`); save(); toast("Markup saved"); asbuilt(); };
+  $("#reset").onclick = () => { S=fresh(); save(); toast("Sample data reset"); asbuilt(); };
+}
+function sheetArt(sh){
+  // Schematic sheet drawing (decorative), with a title block naming the sheet and latest revision.
+  const col = {E:"var(--disc-e)",M:"var(--disc-m)",P:"var(--disc-p)",FP:"var(--disc-fp)"}[sh.disc];
+  let runs="";
+  if(sh.disc==="M") runs=`<rect x="40" y="120" width="460" height="46" fill="none" stroke="${col}" stroke-width="3"/><rect x="190" y="180" width="50" height="40" fill="none" stroke="${col}" stroke-width="2"/>`;
+  else if(sh.disc==="P") runs=`<path d="M40 150 H300 M300 150 V260 M300 260 H500" fill="none" stroke="${col}" stroke-width="4"/><path d="M40 210 H260" fill="none" stroke="${col}" stroke-width="2" stroke-dasharray="10 6"/>`;
+  else if(sh.disc==="FP") runs=`<path d="M40 130 H500" stroke="${col}" stroke-width="3"/>${[90,170,250,330,410,490].map(x=>`<path d="M${x} 130 V210" stroke="${col}" stroke-width="1.5"/><circle cx="${x}" cy="214" r="6" fill="none" stroke="${col}" stroke-width="2"/>`).join("")}`;
+  else runs=`<rect x="40" y="110" width="460" height="14" fill="none" stroke="${col}" stroke-width="2"/><rect x="420" y="250" width="40" height="60" fill="none" stroke="${col}" stroke-width="3"/>${[100,200,300].map(x=>`<rect x="${x}" y="200" width="60" height="24" fill="none" stroke="${col}" stroke-width="2"/>`).join("")}`;
+  return `<svg viewBox="0 0 600 450" preserveAspectRatio="none" aria-label="Sheet ${sh.code}">
+    ${Array.from({length:12},(_,i)=>`<line x1="${i*50}" y1="0" x2="${i*50}" y2="450" stroke="var(--grid)"/>`).join("")}
+    <rect x="20" y="20" width="560" height="410" fill="none" stroke="var(--ink)" stroke-width="2"/>
+    <rect x="20" y="70" width="500" height="290" fill="none" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/>
+    ${runs}
+    <rect x="380" y="370" width="200" height="60" fill="var(--panel)" stroke="var(--ink)" stroke-width="1.5"/>
+    <text x="392" y="395" font-size="16" font-family="IBM Plex Mono, monospace" fill="var(--ink)">${sh.code}  REV ${latest(sh).rev}</text>
+    <text x="392" y="416" font-size="10" font-family="IBM Plex Sans, sans-serif" fill="var(--muted)">SAMPLE SHEET · ${latest(sh).date}</text>
+  </svg>`;
+}
+
+function modules(){
+  $("#main").innerHTML = `
+  <div class="head"><div><h1>Paid modules</h1><p>Optional add-ons. The free core covers upload, revisions, standard selection, review, sign-off package and the as-built log.</p></div></div>
+  <div class="mods">${MODULES.map(m=>`<div class="mod"><div class="row"><h3>${m.name}</h3><span class="pill neutral">Locked</span></div><p class="muted" style="font-size:.88rem;flex:1">${m.what}</p><button class="btn sm" data-m="${esc(m.name)}">Request access</button></div>`).join("")}</div>
+  <p class="muted" style="font-size:.82rem">Pricing is not set yet.</p>`;
+  document.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { log(`Requested paid module: ${b.dataset.m}`); toast("Request noted (prototype, nothing is charged)"); });
+}
+
+route();
+})();
+</script>
