@@ -5,6 +5,7 @@ Clickable, responsive prototype of the MEP drawing review product in [docs/PRODU
 **Everything here is sample data.** No code calcs run in the UI. The clash screen only displays the PR #1 checker's own output (`data/checker_report.json`, input `data/plenum_demo.csv`, copied unchanged from `checker/samples/`).
 
 ## Screens
+0. How to test (start screen with a numbered test script; every screen also has a What / Try tips box and button hints)
 1. Projects
 2. Drawings + revisions (upload, revision history, latest version; a new revision voids sign-off)
 3. Region + standard (recommendation per region, adopted edition, client confirms)

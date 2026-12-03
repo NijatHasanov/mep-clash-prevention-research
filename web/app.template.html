@@ -33,7 +33,7 @@ p{margin:0}
 .muted{color:var(--muted)}
 button,select,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.btn{border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:.45rem .8rem;cursor:pointer;font-weight:500}
+.btn{text-decoration:none;display:inline-block;border:1px solid var(--line);background:var(--panel);border-radius:6px;padding:.45rem .8rem;cursor:pointer;font-weight:500}
 .btn:hover{border-color:var(--accent)}
 .btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .btn:disabled{opacity:.45;cursor:not-allowed}
@@ -156,6 +156,17 @@ details.calc td{font-family:var(--f-mono);font-size:.75rem;word-break:break-word
 .log li:last-child{border-bottom:0}
 .log time{font-family:var(--f-mono);font-size:.75rem;color:var(--muted);white-space:nowrap}
 
+/* guide */
+.guide{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.2rem .8rem;background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;padding:.75rem 1rem;font-size:.9rem}
+.guide b{font-family:var(--f-mono);font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--accent);padding-top:.15rem}
+.guide ol{margin:0;padding-left:1.1rem}
+.guide .nx{grid-column:2;margin-top:.3rem}
+.guide-hide{justify-self:end;grid-column:2;font-size:.78rem;background:none;border:0;color:var(--accent);cursor:pointer;text-decoration:underline;padding:0}
+.steps{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:.6rem;counter-reset:st}
+.steps li{display:grid;grid-template-columns:2rem minmax(0,1fr) auto;gap:.8rem;align-items:start;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:.8rem 1rem;counter-increment:st}
+.steps li::before{content:counter(st);display:grid;place-items:center;width:2rem;height:2rem;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-family:var(--f-mono);font-weight:500}
+.steps li p{color:var(--muted);font-size:.88rem;margin-top:.15rem}
+@media (max-width:560px){.steps li{grid-template-columns:2rem minmax(0,1fr)}.steps li .btn{grid-column:2;justify-self:start}}
 /* modules */
 .mods{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:1rem}
 .mod{display:flex;flex-direction:column;gap:.5rem;border:1px solid var(--line);border-radius:8px;padding:1rem;background:var(--panel)}
@@ -279,6 +290,7 @@ const disc = d => `<span class="disc ${d}" title="${DISC_NAMES[d]}">${d}</span>`
 
 /* ---------- routing ---------- */
 const PAGES = [
+  {id:"start", label:"How to test", grp:"Workspace"},
   {id:"projects", label:"Projects", grp:"Workspace"},
   {id:"drawings", label:"Drawings + revisions", grp:"Stage 1: review", n:"1"},
   {id:"standard", label:"Region + standard", grp:"Stage 1: review", n:"2"},
@@ -290,12 +302,14 @@ const PAGES = [
 ];
 function route(){
   const id = (location.hash||"").slice(1);
-  const page = PAGES.find(p => p.id === id) ? id : "projects";
+  const page = PAGES.find(p => p.id === id) ? id : "start";
   renderRail(page);
   const p1 = PROJECTS[0];
-  $("#hdrProj").textContent = page==="projects" ? "Projects" : p1.name;
-  $("#hdrSub").textContent = page==="projects" ? "Web app prototype. Mobile app sync planned for a later stage." : `${p1.client} · ${S.region} · latest revisions tracked`;
-  ({projects,drawings,standard,review,signoff,clash,asbuilt,modules})[page]();
+  $("#hdrProj").textContent = (page==="projects"||page==="start") ? "Projects" : p1.name;
+  $("#hdrSub").textContent = (page==="projects"||page==="start") ? "Web app prototype. Mobile app sync planned for a later stage." : `${p1.client} · ${S.region} · latest revisions tracked`;
+  ({start,projects,drawings,standard,review,signoff,clash,asbuilt,modules})[page]();
+  addGuide(page); addHints();
+  window.scrollTo(0,0);
   $("#main").focus?.();
 }
 function renderRail(cur){
@@ -316,7 +330,75 @@ function counts(){
   return c;
 }
 
+/* ---------- guide ---------- */
+const GUIDE = {
+  projects:{what:"Your list of projects. Each card shows stage, open flags and progress.", tri:["Tap “Corridor plenum, Level 1”. It is the only project wired up in this prototype."], next:"drawings"},
+  drawings:{what:"All E/M/P sheets with every revision kept. The newest one is marked latest; older ones are read-only for the audit trail.", tri:["Press “Add revision” on M-201. Rev D becomes latest, Rev C turns read-only.","Or drop any PDF named like P-301_RevC.pdf. The file stays in your browser."], next:"standard"},
+  standard:{what:"Pick the project region. The tool recommends a standard per discipline; you set the adopted edition and the client confirms.", tri:["Switch the region to Saudi Arabia and back to see the recommendation change.","Press “Confirm standards”."], next:"review"},
+  review:{what:"AI review findings per discipline. Each flag shows severity, sheet and revision, the cited rule, and the calc log when a number is involved.", tri:["Tap a citation chip (e.g. NEC-110.26(E)(1)) to see its source and verification status.","Open “Calc log” on R-P1 to see the slope numbers from the checker.","Accept each flag, or type a reason and Reject it. All 11 must be decided."], next:"signoff"},
+  signoff:{what:"The package the tool prepares for the client. It says “not approved” until a named engineer signs. The checklist shows what still blocks sign-off.", tri:["When the checklist is all green, press “Send package to client”, then “Sign off as engineer”.","Then go back to Drawings and add a revision: the sign-off is voided automatically."], next:"clash"},
+  clash:{what:"Stage 2 clash check. Plan view of the sample corridor model and the 15 flags from the PR #1 checker, with the proposed move from the routing hierarchy.", tri:["Tap flag F002 in the table. D1 and GD2 light up on the plan.","Tap a citation chip to read the rule behind a flag."], next:"asbuilt"},
+  asbuilt:{what:"Site as-built markups. Pins and notes on the latest sheet revision, plus one log of every action with date and name. On site this will be the mobile app.", tri:["Type your name at the top right (“You are”).","Tap anywhere on the sheet, write a note, press “Save markup”.","Check the log on the right: your note is there with your name and time."], next:"modules"},
+  modules:{what:"Optional paid add-ons. The free core covers everything you tried before this screen.", tri:["Press “Request access” on any module. It is logged; nothing is charged."], next:"start"},
+};
+function addGuide(page){
+  const g = GUIDE[page]; if(!g) return;
+  let hidden=false; try{ hidden = localStorage.getItem(KEY+"-guide")==="off"; }catch(e){}
+  if(hidden) return;
+  const nx = PAGES.find(p=>p.id===g.next);
+  const html = `<aside class="guide" aria-label="How to use this screen"><b>What</b><span>${g.what}</span><b>Try</b><ol>${g.tri.map(t=>`<li>${t}</li>`).join("")}</ol>${nx?`<span class="nx">Next: <a href="#${nx.id}">${nx.label}</a></span>`:""}<button class="guide-hide" id="guideOff">Hide tips</button></aside>`;
+  const head = $("#main .head");
+  head ? head.insertAdjacentHTML("afterend", html) : $("#main").insertAdjacentHTML("afterbegin", html);
+  $("#guideOff").onclick = () => { try{ localStorage.setItem(KEY+"-guide","off"); }catch(e){} document.querySelector(".guide").remove(); toast("Tips hidden. Turn them back on from “How to test”."); };
+}
+const HINTS = [
+  ["[data-i]","Adds the next revision letter and marks it latest. Older revisions become read-only."],
+  ["#conf","Records that the client confirmed these standards. Review results then count as official."],
+  ["[data-acc]","Accept: the flag is real and goes into the package."],
+  ["[data-rej]","Reject: the flag is wrong or not applicable. A reason is required."],
+  ["[data-undo]","Undo this decision and reopen the flag."],
+  ["[data-cite]","Show the rule, edition, sources and verification status."],
+  ["#send","Marks the package as sent to the client. No email is sent in this prototype."],
+  ["#sign","Signs the package as the named engineer. Recorded with name, date and revisions."],
+  ["#revoke","Withdraw the sign-off. It is logged."],
+  [".flagrow","Tap to highlight these elements on the plan view."],
+  ["#sv","Tap to drop a pin, then write a note."],
+  ["#reset","Puts all sample data back to the start."],
+  ["[data-m]","Logs a request for this module. Nothing is charged."],
+];
+function addHints(){ HINTS.forEach(([sel,t]) => document.querySelectorAll(sel).forEach(el => { if(!el.title) el.title=t; })); }
+
 /* ---------- pages ---------- */
+function start(){
+  const S1 = [
+    ["drawings","Upload a revision","Press “Add revision” on a sheet, or drop a PDF. Watch the revision history and the latest marker."],
+    ["standard","Pick region and confirm the standard","Change the region to see the recommendation change, then press “Confirm standards”."],
+    ["review","Triage the review flags","Read a flag, tap its citation, open its calc log. Accept or reject (with a reason) all 11 flags. Use the discipline tabs to filter."],
+    ["signoff","Send and sign off","When the checklist is green, send the package to the client and sign off as engineer."],
+    ["drawings","Prove sign-off is voided","Add one more revision on Drawings. The sign-off is voided and the package needs review again."],
+    ["clash","Check clashes","Tap a flag in the table to see the clashing elements on the plan view."],
+    ["asbuilt","Add an as-built note","Tap the sheet, write a note, save. Your note shows in the log with your name and time."],
+  ];
+  $("#main").innerHTML = `
+  <div class="head"><div><h1>How to test this prototype</h1><p>About 5 minutes. Follow the steps in order; each one opens the right screen. Every screen also has a blue “What / Try” box at the top.</p></div>
+    <div class="row"><button class="btn" id="tipsOn">Show tips again</button><button class="btn" id="resetAll">Reset sample data</button></div></div>
+  <div class="card" style="display:flex;flex-direction:column;gap:.4rem">
+    <h3>What this product does</h3>
+    <p>Upload E/M/P drawings. The tool reviews them against the standard you pick, cites every finding, and builds a “ready for sign-off” package. A named engineer always gives the final sign-off; the AI never approves. Stage 2 adds clash checks and site as-built notes.</p>
+    <p class="muted" style="font-size:.85rem">First, type your name in “You are” at the top right. Every action is logged under that name.</p>
+  </div>
+  <ol class="steps">${S1.map(([id,t,d])=>`<li><div><strong>${t}</strong><p>${d}</p></div><a class="btn sm" href="#${id}">Open</a></li>`).join("")}</ol>
+  <div class="card"><h3>Good to know</h3><ul style="margin:.4rem 0 0;padding-left:1.1rem;font-size:.9rem;display:flex;flex-direction:column;gap:.25rem">
+    <li>All data is sample data. The clash results are real output from the PR #1 checker on a synthetic model.</li>
+    <li>Nothing is sent or uploaded. Your clicks are saved only in this browser.</li>
+    <li>Works on your phone too: open the same link. The screen list scrolls sideways at the top.</li>
+    <li>Hover (desktop) or long-press over a button to see what it does.</li>
+  </ul></div>
+  <div class="row"><a class="btn primary" href="#projects">Start: open Projects</a></div>`;
+  $("#tipsOn").onclick = () => { try{ localStorage.removeItem(KEY+"-guide"); }catch(e){} toast("Tips are on for every screen"); };
+  $("#resetAll").onclick = () => { S=fresh(); save(); toast("Sample data reset"); };
+}
+
 function projects(){
   const c = counts();
   PROJECTS[0].flags = `${c.open} open of ${c.total}`;
