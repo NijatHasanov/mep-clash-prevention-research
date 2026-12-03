@@ -1,0 +1,16 @@
+id,category,system,name,x_min,y_min,z_min,x_max,y_max,z_max,nominal_size_in,od_mm,insulation_mm,flange_mm,hanger_zone_mm,access_side,access_depth_mm,start_invert_mm,end_invert_mm,length_mm,flow_dir,voltage_to_ground_v,nec_condition
+B1,beam,STR,W18 beam grid 2,2850,0,3400,3150,3000,4000,,,,,,,,,,,,,
+B2,beam,STR,W18 beam grid 3,8850,0,3400,9150,3000,4000,,,,,,,,,,,,,
+D1,duct,SA,Supply main 1400x500,0,1150,2900,12000,2550,3400,,,50,25,50,,,,,,,,
+V1,hvac_equipment,SA,VAV box 1-04,4000,1300,2760,4600,2200,2880,,,,,,+x,600,,,,,,
+GD1,sanitary_drain,SAN,4in sanitary branch,0,560,0,5800,674,1,4,114,,,,,,3300,3242,,+x,,
+GD2,sanitary_drain,SAN,8in building drain,6000,0,0,6219,3000,1,8,219,,,,,,3080,3062,,+y,,
+CD1,condensate,CD,1in AHU condensate,1000,2900,0,4000,2933,1,1,33,,,,,,3150,3120,,-x,,
+PW1,pressurized_pipe,CHWS,6in chilled water supply,0,2650,3010,12000,2818,3178,6,,25,,,,,,,,,,
+PW2,pressurized_pipe,DCW,1in domestic cold water,9000,60,3200,11500,93,3233,1,,13,,,,,,,,,,
+SP1,sprinkler,FP,3in sprinkler main,0,2780,3060,12000,2869,3149,3,,,,,,,,,,,,
+SP2,sprinkler,FP,1in sprinkler branch,7500,0,2720,7533,3000,2753,1,,,,,,,,,,,,
+SH1,sprinkler_head,FP,Pendent head,11000,500,2690,11050,550,2760,,,,,,,,,,,,,
+T1,cable_tray,ELEC,300x100 cable tray,0,160,2800,12000,460,2900,,,,,50,,,,,,,,
+C1,conduit,ELEC,1in conduit to VAV,4700,0,2790,4733,3000,2823,1,,,,,,,,,,,,
+EP1,electrical_panel,ELEC,Panel LP-2A 208Y/120,10000,0,450,10500,150,2000,,,,,,+y,,,,,,120,1
