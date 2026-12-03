@@ -1,0 +1,14 @@
+[project]
+name = "clash-checker"
+version = "0.1.0"
+description = "Deterministic plenum clash checker (demo for the working paper rules R1-R3)"
+requires-python = ">=3.9"
+dependencies = []
+
+[project.optional-dependencies]
+ifc = ["ifcopenshell>=0.8"]
+test = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
