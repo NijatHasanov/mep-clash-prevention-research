@@ -158,6 +158,57 @@ All model edits are proposals with a summary, assumptions and missing inputs. Au
 - [ ] Unread sources: ASCE COENG-17676 (clash risk and relevance), University of Alberta clash ML thesis.
 - [ ] Nijat to accept or reject the R1 and R2 refinements before they become agent defaults.
 
+## 8. Demo: deterministic plenum clash checker
+
+`checker/` is a small Python tool that runs rules R1-R3 plus three code checks on exported element data. It is a demo on synthetic data, not a production tool. All numbers are computed in code with exact fractions; nothing is estimated by a language model. It proposes moves and never edits a model.
+
+**Checks**
+
+| Check | Rule / source | Citation status |
+|---|---|---|
+| Hard clash (raw boxes) and soft clash (box + insulation + flange) | R3, NBIMS-US V3 5.5.4.8 [5] | R3 proposal; NBIMS verified |
+| Hanger zone (element top to structure) and access zones (VAV, filter pull, valves) | R3; zone depths are project inputs | Proposal / assumption |
+| Who moves: lower-priority tier moves; ties go to the smaller section | R1, from `config/*.json`, overridable per pair | Proposal |
+| Ceiling zone intrusion | Section 5; ceiling height is a project input | Assumption |
+| Gravity drain minimum slope by pipe size | IPC Table 704.1 (2018) [20][21][29] | Verified, 3 secondary sources |
+| Thesis 1-2% slope band | Original R2 | INFO only; the code table governs |
+| Panel working space (depth, 30 in. width, 6.5 ft height) | NEC 110.26(A) [12][13] | 0-150 V row verified; 151-600 V row single source |
+| Panel dedicated space, no foreign pipe or duct | NEC 110.26(E)(1) [13][14] | Verified, 2 sources |
+| Ducts over 4 ft wide need sprinklers below | NFPA 13-2016 8.5.5.3 [15][16] | Verified, 2 sources; 2022 section number not verified |
+| Storm and condensate slope | None configured | UNVERIFIED, reported as INFO |
+
+**Run it** (Python 3.9+, no dependencies for CSV input):
+
+```bash
+cd checker
+python -m clash_checker samples/plenum_demo.csv --out out                 # thesis hierarchy
+python -m clash_checker samples/plenum_demo.csv --config config/readme_r1_proposal.json --out out
+python -m pytest -q                                                       # 11 tests
+pip install ifcopenshell && python -m clash_checker model.ifc --out out   # optional IFC input
+```
+
+Output: `out/report.md` (flags table, cited sources, calc log), `report.json`, `calc_log.csv`. Exit code 1 if any ERROR. A pre-run report is in [`checker/samples/output/report.md`](checker/samples/output/report.md).
+
+**Sample result.** The 15-element corridor (`checker/samples/plenum_demo.csv`) gives 9 errors, 4 warnings and 2 info flags. Examples:
+
+- The 8 in. building drain crosses the duct main, chilled water and sprinkler main. Each of those moves, because gravity is tier 2.
+- A 4 in. drain at 1.00% fails IPC (1/8 in./ft = 1.042%), although it sits inside the thesis 1-2% band. An 8 in. drain at 0.60% passes IPC but falls outside that band. Both show why R2 uses the code table.
+- 50 mm insulation plus 25 mm flanges turn a duct that touches two beams into soft clashes.
+- A domestic water pipe runs through the dedicated space above a panel. A 1,500 mm duct has no sprinkler head below it.
+- Switching to `readme_r1_proposal.json` flips one decision: the 6 in. chilled water main now holds and the sprinkler main moves.
+
+**Input format.** One row per element, in mm: `id, category, x/y/z_min, x/y/z_max`, plus optional `nominal_size_in, od_mm, insulation_mm, flange_mm, hanger_zone_mm, access_side, access_depth_mm`. Gravity lines add `start_invert_mm, end_invert_mm, flow_dir` and are split into 500 mm segments so a sloped run is not one oversized box. Panels add `voltage_to_ground_v, nec_condition` and the front face as `access_side`. Categories: `beam, column, duct, hvac_equipment, sanitary_drain, storm_drain, condensate, sprinkler, sprinkler_head, pressurized_pipe, cable_tray, conduit, electrical_panel`.
+
+**Limits.**
+
+- Axis-aligned boxes only. Round and diagonal elements are over-sized.
+- The invert is treated as the outside bottom of the pipe (wall thickness ignored).
+- IFC input reads boxes only. It has no inverts, so slope is skipped, uses default insulation per category, and classes pipes by system-name keywords.
+- Hanger zones are continuous, not placed at the actual hanger spacing.
+- NEC working space is centred on the panel, and the condition defaults to 1 when it is not given.
+- The NFPA check only tests whether a head exists below the duct. Spacing is not checked.
+- Connected elements need an `ignore_pairs` entry in the config. Each one is listed in the report.
+
 ## References
 
 1. Yu, Lee, Lee & Koo. Transformer-based multi-view learning for BIM clash classification. *J. Computational Design & Engineering* 13(4), 2026. https://academic.oup.com/jcde/article/13/4/227/8537782

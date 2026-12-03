@@ -1,0 +1,199 @@
+{
+ "project": "Demo corridor plenum (synthetic)",
+ "_units": "All lengths in mm unless the key says otherwise.",
+ "floor_mm": 0,
+ "ceiling_zone_top_mm": 2750,
+ "_ceiling_note": "Ceiling height 2700 + 50 grid/fixture allowance. Project input (CEILING-ZONE, ASSUMPTION).",
+ "structure_underside_mm": 4000,
+ "segment_length_mm": 500,
+ "min_clearance_mm": 0,
+ "_clearance_note": "Extra gap required between envelopes. 0 = touching is OK. Project choice, not a code value.",
+ "hierarchy": {
+  "name": "Thesis default (structure > gravity > ducts > fire protection > pressurized > electrical)",
+  "_note": "R1 PROPOSAL. Lower tier number holds; higher tier number moves. Edit or reorder per project.",
+  "tiers": [
+   {
+    "tier": 1,
+    "label": "Structure, ceiling, fixed equipment",
+    "categories": [
+     "beam",
+     "column",
+     "electrical_panel"
+    ]
+   },
+   {
+    "tier": 2,
+    "label": "Gravity drainage (slope-locked)",
+    "categories": [
+     "sanitary_drain",
+     "storm_drain",
+     "condensate"
+    ]
+   },
+   {
+    "tier": 3,
+    "label": "HVAC ducts and equipment",
+    "categories": [
+     "duct",
+     "hvac_equipment"
+    ]
+   },
+   {
+    "tier": 4,
+    "label": "Fire protection",
+    "categories": [
+     "sprinkler",
+     "sprinkler_head"
+    ]
+   },
+   {
+    "tier": 5,
+    "label": "Pressurized water",
+    "categories": [
+     "pressurized_pipe"
+    ]
+   },
+   {
+    "tier": 6,
+    "label": "Electrical trays and conduit",
+    "categories": [
+     "cable_tray",
+     "conduit"
+    ]
+   }
+  ]
+ },
+ "overrides": [],
+ "_overrides_example": [
+  {
+   "pair": [
+    "PW1",
+    "SP1"
+   ],
+   "mover": "SP1",
+   "reason": "CHW main too large to drop here",
+   "by": "engineer initials + date"
+  }
+ ],
+ "categories": {
+  "structure": [
+   "beam",
+   "column"
+  ],
+  "gravity": [
+   "sanitary_drain",
+   "storm_drain",
+   "condensate"
+  ],
+  "electrical": [
+   "cable_tray",
+   "conduit",
+   "electrical_panel"
+  ],
+  "sprinkler_pipe": [
+   "sprinkler"
+  ],
+  "sprinkler_head": [
+   "sprinkler_head"
+  ],
+  "ceiling_exempt": [
+   "beam",
+   "column",
+   "electrical_panel",
+   "sprinkler_head"
+  ],
+  "clash_exempt": [
+   "electrical_panel"
+  ],
+  "zone_exempt": [
+   "sprinkler_head"
+  ]
+ },
+ "slope_tables": {
+  "sanitary_drain": {
+   "citation": "IPC-704.1",
+   "rows": [
+    {
+     "max_size_in": 2.5,
+     "min_in_per_ft": "1/4"
+    },
+    {
+     "max_size_in": 6,
+     "min_in_per_ft": "1/8"
+    },
+    {
+     "max_size_in": null,
+     "min_in_per_ft": "1/16"
+    }
+   ]
+  }
+ },
+ "_slope_note": "storm_drain and condensate have no verified table yet: slope is reported as INFO (SLOPE-UNVERIFIED).",
+ "slope_preference_band_pct": [
+  1,
+  2
+ ],
+ "nec": {
+  "working_depth_ft": [
+   {
+    "max_v": 150,
+    "condition": {
+     "1": 3,
+     "2": 3,
+     "3": 3
+    }
+   },
+   {
+    "max_v": 600,
+    "condition": {
+     "1": 3,
+     "2": 3.5,
+     "3": 4
+    },
+    "_note": "single source (IAEI 2013, 2011 NEC)"
+   }
+  ],
+  "min_width_in": 30,
+  "min_height_ft": 6.5,
+  "dedicated_above_ft": 6,
+  "sprinkler_is_foreign": true
+ },
+ "nfpa13": {
+  "obstruction_width_ft": 4,
+  "obstruction_categories": [
+   "duct"
+  ]
+ },
+ "ifc_pipe_keywords": {
+  "sanitary_drain": [
+   "sanitary",
+   "soil",
+   "waste",
+   "drain"
+  ],
+  "storm_drain": [
+   "storm",
+   "rain"
+  ],
+  "condensate": [
+   "condensate"
+  ],
+  "sprinkler": [
+   "sprinkler",
+   "fire"
+  ]
+ },
+ "ifc_default_inflation_mm": {
+  "duct": 50,
+  "pressurized_pipe": 25
+ },
+ "ignore_pairs": [
+  {
+   "pair": [
+    "D1",
+    "V1"
+   ],
+   "reason": "Connected: VAV inlet on supply main (triage rule)"
+  }
+ ]
+}
